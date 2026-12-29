@@ -11,4 +11,15 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+sourceSets {
+    main {
+        java {
+            exclude 'uz/armiya/**', '**/Fight.java', '**/FightMod.java', '**/Fighters.java', '**/StickItem.java', '**/FightClient.java'
+        }
+        resources {
+            exclude 'assets/armiya/**'
+        }
+    }
+}
+
 tasks.withType(JavaCompile).configureEach { options.release = 21 }
