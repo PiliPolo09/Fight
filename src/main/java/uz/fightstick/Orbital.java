@@ -31,6 +31,7 @@ import net.minecraft.world.World;
 public final class Orbital {
     private static final String KEY = "orbital";
     private static final int HEIGHT = 60;
+    private static final int PER_POINT = 3;
 
     /** Wemmbu'ning to'pi bloklarni buzsinmi? /cannonbreak on|off */
     public static boolean botBreaks = false;
@@ -39,7 +40,7 @@ public final class Orbital {
         ServerWorld world;
         LivingEntity owner;
         Vec3d mark;
-        boolean nuke, breaks, waterDone;
+        boolean breaks, waterDone;
         int age, drillY, stopY;
         final List<TntEntity> shells = new ArrayList<>();
     }
@@ -100,18 +101,20 @@ public final class Orbital {
         s.world = world;
         s.owner = owner;
         s.mark = mark;
-        s.nuke = nuke;
         s.breaks = breaks;
         s.drillY = (int) Math.floor(mark.y) + 2;
         s.stopY = breaks ? world.getBottomY() : Math.max(world.getBottomY(), s.drillY - 30);
-        if (nuke) dropNuke(s);
-        else dropStab(s);
-        STRIKES.add(s);
+        if (nuke) {
+            dropNuke(s);
+            STRIKES.add(s);
+        } else {
+            stab(s);
+        }
         world.playSound(null, BlockPos.ofFloored(mark), SoundEvents.ENTITY_TNT_PRIMED,
                 owner.getSoundCategory(), 4f, 0.6f);
     }
 
-    /** Konsentrik halqalar, ikki qavat: jami 182 ta TNT. */
+    /** Konsentrik halqalar, ikki qavat: har nuqtada 3 tadan, jami 546 ta TNT. */
     private static void dropNuke(Strike s) {
         for (int layer = 0; layer < 2; layer++) {
             shell(s, s.mark.x, s.mark.y + HEIGHT + layer * 3, s.mark.z, 72 + layer);
@@ -127,13 +130,13 @@ public final class Orbital {
         }
     }
 
-    private static void dropStab(Strike s) {
-        for (int i = 0; i < 12; i++) {
-            shell(s, s.mark.x, s.mark.y + 50 + i * 2, s.mark.z, 200);
+    private static void shell(Strike s, double x, double y, double z, int fuse) {
+        for (int i = 0; i < PER_POINT; i++) {
+            primed(s, x, y, z, fuse);
         }
     }
 
-    private static void shell(Strike s, double x, double y, double z, int fuse) {
+    private static void primed(Strike s, double x, double y, double z, int fuse) {
         TntEntity tnt = new TntEntity(s.world, x, y, z, s.owner);
         tnt.setVelocity(Vec3d.ZERO);
         tnt.setFuse(fuse);
@@ -146,7 +149,7 @@ public final class Orbital {
         while (it.hasNext()) {
             Strike s = it.next();
             s.age++;
-            if (s.nuke ? tickNuke(s) : tickStab(s)) it.remove();
+            if (tickNuke(s)) it.remove();
         }
     }
 
@@ -179,27 +182,25 @@ public final class Orbital {
         }
     }
 
-    /** Ustun tushib bo'lgach, pastga qarab har tikda 3 qavat teshadi. */
-    private static boolean tickStab(Strike s) {
-        if (s.age < 65) return false;
-        for (TntEntity tnt : s.shells) tnt.discard();
-        s.shells.clear();
-
+    /** Bir zumda nishondan bedrockgacha quduq ochadi. */
+    private static void stab(Strike s) {
         BlockPos center = BlockPos.ofFloored(s.mark);
-        for (int layer = 0; layer < 3 && s.drillY >= s.stopY; layer++, s.drillY--) {
-            if (!s.breaks) continue;
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    if (dx * dx + dz * dz > 6) continue;
-                    BlockPos pos = new BlockPos(center.getX() + dx, s.drillY, center.getZ() + dz);
-                    BlockState state = s.world.getBlockState(pos);
-                    if (state.isAir() || state.getHardness(s.world, pos) < 0) continue; // bedrock qoladi
-                    s.world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+        for (int y = s.drillY; y >= s.stopY; y--) {
+            if (s.breaks) {
+                for (int dx = -2; dx <= 2; dx++) {
+                    for (int dz = -2; dz <= 2; dz++) {
+                        if (dx * dx + dz * dz > 6) continue;
+                        BlockPos pos = new BlockPos(center.getX() + dx, y, center.getZ() + dz);
+                        BlockState state = s.world.getBlockState(pos);
+                        if (state.isAir() || state.getHardness(s.world, pos) < 0) continue; // bedrock qoladi
+                        s.world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    }
                 }
             }
+            if ((s.drillY - y) % 4 == 0) {
+                s.world.createExplosion(s.owner, s.mark.x, y + 0.5, s.mark.z, 4f, World.ExplosionSourceType.NONE);
+            }
         }
-        s.world.createExplosion(s.owner, s.mark.x, s.drillY + 1.5, s.mark.z, 4f, World.ExplosionSourceType.NONE);
-        return s.drillY < s.stopY;
     }
 
     public static void clear() {
