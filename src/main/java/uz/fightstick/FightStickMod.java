@@ -39,8 +39,13 @@ public class FightStickMod implements ModInitializer {
         FabricDefaultAttributeRegistry.register(BOT, BotEntity.attributes());
 
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> entries.add(STICK));
+        Orbital.register();
         ServerTickEvents.END_SERVER_TICK.register(TempBlocks::tick);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> TempBlocks.clear());
+        ServerTickEvents.END_SERVER_TICK.register(Orbital::tick);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            TempBlocks.clear();
+            Orbital.clear();
+        });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
             ServerPlayerEntity player = handler.getPlayer();

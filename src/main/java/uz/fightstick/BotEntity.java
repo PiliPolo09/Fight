@@ -55,9 +55,7 @@ public class BotEntity extends HostileEntity {
     private boolean styled; // to'plamdagi hamma narsa ishlatiladi
     private int slamTicks, skill = 1, strafeTicks, strafeDir = 1, jumpCd, escapeCd = 100;
     private boolean wemmbu, spearDive;
-    private int cannonCd = 200, cannonTicks, dives;
-    private Vec3d cannonMark;
-    private final List<TntEntity> shells = new ArrayList<>();
+    private int cannonCd = 200, cannonShots, dives;
     private Vec3d lastTarget = null, targetSpeed = Vec3d.ZERO;
     private int blockCd = 100, lavaCd = 120, cartCd = 100, crystalCd = 60, healPotionCd, fuse;
     private Entity bomb;
@@ -617,46 +615,20 @@ public class BotEntity extends HostileEntity {
 
     // ---------------- Orbital cannon ----------------
 
-    /** Ogohlantirib, belgilangan joyga osmondan TNT yog'diradi. Arena buzilmaydi. */
+    /** Qarmoq "otib", navbat bilan Stab va Nuke Shot chaqiradi. */
     private void orbitalCannon(ServerWorld world, PlayerEntity target) {
-        if (cannonMark == null) {
-            if (cannonCd > 0) {
-                cannonCd--;
-                return;
-            }
-            cannonMark = new Vec3d(target.getX(), target.getY(), target.getZ());
-            cannonTicks = 30;
-            if (target instanceof ServerPlayerEntity player) {
-                player.sendMessage(Text.literal("Wemmbu: ORBITAL CANNON! Run!"), true);
-            }
-            for (int i = 0; i < 9; i++) {
-                double angle = i * Math.PI / 4;
-                double r = i == 8 ? 0 : 2.5;
-                TntEntity tnt = new TntEntity(world, cannonMark.x + Math.cos(angle) * r, cannonMark.y + 14,
-                        cannonMark.z + Math.sin(angle) * r, this);
-                tnt.setFuse(200);
-                world.spawnEntity(tnt);
-                shells.add(tnt);
-            }
+        if (cannonCd > 0) {
+            cannonCd--;
             return;
         }
-        if (--cannonTicks > 0) return;
-        for (TntEntity tnt : shells) {
-            double x = tnt.getX();
-            double z = tnt.getZ();
-            tnt.discard();
-            world.createExplosion(this, x, cannonMark.y + 0.5, z, 2.5f, World.ExplosionSourceType.NONE);
+        boolean nuke = cannonShots++ % 2 == 1;
+        swingHand(Hand.MAIN_HAND);
+        playSound(SoundEvents.ENTITY_FISHING_BOBBER_THROW, 1f, 0.6f);
+        if (target instanceof ServerPlayerEntity player) {
+            player.sendMessage(Text.literal("Wemmbu: " + (nuke ? "NUKE" : "STAB") + " SHOT! Run!"), true);
         }
-        shells.clear();
-        cannonMark = null;
+        Orbital.strike(world, this, new Vec3d(target.getX(), target.getY(), target.getZ()), nuke, Orbital.botBreaks);
         cannonCd = level == 0 ? 600 : level == 1 ? 440 : 300;
-    }
-
-    @Override
-    public void remove(Entity.RemovalReason reason) {
-        for (TntEntity tnt : shells) tnt.discard();
-        shells.clear();
-        super.remove(reason);
     }
 
     // ---------------- Elitra ----------------

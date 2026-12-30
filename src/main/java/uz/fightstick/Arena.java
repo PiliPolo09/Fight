@@ -50,6 +50,7 @@ public final class Arena {
 
     public static void removeAll(ServerPlayerEntity player) {
         TempBlocks.clear();
+        Orbital.clear();
         BOTS.removeIf(bot -> {
             if (bot.isRemoved()) return true;
             if (bot.isOwner(player.getUuid())) {
