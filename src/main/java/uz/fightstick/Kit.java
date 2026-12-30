@@ -15,6 +15,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
 
 /** Bir jangchining inventari: 0-35 sumka, 36-39 zirh, 40 offhand. */
@@ -97,6 +98,17 @@ public final class Kit {
         if (windBurst > 0) ench(s, Enchantments.WIND_BURST, windBurst);
         if (fireAspect > 0) ench(s, Enchantments.FIRE_ASPECT, fireAspect);
         return add(name == null ? s : named(s, name));
+    }
+
+    public Kit spear(String name) {
+        ItemStack s = durable(ench(ench(new ItemStack(Items.NETHERITE_SPEAR), Enchantments.SHARPNESS, 5), RegistryKey.of(RegistryKeys.ENCHANTMENT, Identifier.ofVanilla("lunge")), 3));
+        return add(name == null ? s : named(s, name));
+    }
+
+    /** Offhandda 1 ta totem, inventarda yana 4 ta. */
+    public Kit heroTotems() {
+        list.set(40, new ItemStack(Items.TOTEM_OF_UNDYING));
+        return totems(4);
     }
 
     public Kit trident(String name) {

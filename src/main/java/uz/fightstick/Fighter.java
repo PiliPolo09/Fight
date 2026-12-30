@@ -22,23 +22,23 @@ public record Fighter(String name, int group, int skill, double health, Item ico
         // ---- Protagonists ----
         f("Wemmbu", 0, 3, 40, Items.MACE, k -> k.netherite()
                 .trim(ArmorTrimPatterns.FLOW, ArmorTrimMaterials.AMETHYST, 0, 1, 2, 3)
-                .mace("Gambit", 5, 0, 1, 0).mace("Crucible", 0, 4, 0, 2).trident("Treasure")
-                .sword(null).axe(null).add(Items.WIND_CHARGE, 64).supplies().totems(3));
+                .mace("Gambit", 5, 0, 1, 0).mace("Crucible", 0, 4, 0, 2).spear(null).elytra()
+                .sword(null).axe(null).trident("Treasure").add(Items.WIND_CHARGE, 64).supplies().heroTotems());
         f("FlameFrags", 0, 3, 40, Items.NETHERITE_SWORD, k -> k.netherite()
                 .trim(ArmorTrimPatterns.RIB, ArmorTrimMaterials.REDSTONE, 0, 3)
                 .trim(ArmorTrimPatterns.SILENCE, ArmorTrimMaterials.REDSTONE, 1, 2)
                 .sword("Fragger").mace("Incinerator", 0, 4, 1, 2).axe("Cremator")
-                .add(Items.WIND_CHARGE, 64).supplies().totems(3).shield(null));
+                .add(Items.WIND_CHARGE, 64).supplies().heroTotems());
         f("ParrotX2", 0, 3, 40, Items.BOW, k -> k.netherite()
                 .trim(ArmorTrimPatterns.SILENCE, ArmorTrimMaterials.EMERALD, 0, 1, 2, 3)
                 .sword(null).axe(null).bow(5).mace("Stun Slam", 5, 0, 1, 0)
-                .add(Items.WIND_CHARGE, 64).add(Items.COBWEB, 16).supplies().totems(3).shield(null));
+                .add(Items.WIND_CHARGE, 64).add(Items.COBWEB, 16).supplies().heroTotems());
         f("SpokeIsHere", 0, 3, 40, Items.TOTEM_OF_UNDYING, k -> k.netherite()
                 .trim(ArmorTrimPatterns.RIB, ArmorTrimMaterials.GOLD, 0, 3)
                 .trim(ArmorTrimPatterns.FLOW, ArmorTrimMaterials.GOLD, 1, 2)
                 .sword("Sword of Spoke").mace("Vengeance", 0, 4, 1, 2).axe(null)
                 .add(Items.WIND_CHARGE, 64).add(Items.COBWEB, 16).add(Items.LAVA_BUCKET, 1)
-                .supplies().totems(4));
+                .supplies().heroTotems());
 
         // ---- Antagonists ----
         f("ClownPierce", 1, 3, 40, Items.CARVED_PUMPKIN, k -> k.netherite()
